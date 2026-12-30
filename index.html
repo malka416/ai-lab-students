@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מעבדת הבינה המלאכותית — לומדים AI דרך הידיים</title>
+  <meta name="description" content="אתר אינטראקטיבי בעברית לתלמידי תיכון (כיתות ט׳–י״ב): 8 מעבדות חיות ללימוד בינה מלאכותית — חוקים מול למידה, מסווג 2D והטיות, רשת נוירונים, טוקנים, טמפרטורה, הזיות, פרומפטים, Diffusion ואתיקה." />
+  <meta property="og:title" content="מעבדת הבינה המלאכותית — לומדים AI דרך הידיים" />
+  <meta property="og:description" content="8 הדגמות חיות בדפדפן לתלמידי תיכון: טוקנים, המילה הבאה, רשת נוירונים, אימון מודל, זיהוי הזיות, פרומפטים, Diffusion ואתגר סיום עם תעודה." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Heebo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">דלגו לתוכן הראשי</a>
+
+  <!-- Top Header -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="פתיחת תפריט המודולים" aria-expanded="false" aria-controls="mobileDrawer">
+          <span aria-hidden="true">☰</span>
+        </button>
+        <a href="#hero" class="brand">
+          <span class="brand-mark" aria-hidden="true">🧪</span>
+          <span class="brand-text">
+            <strong><span class="brand-full">מעבדת הבינה המלאכותית</span><span class="brand-short">מעבדת <span dir="ltr">AI</span></span></strong>
+            <small>לומדים <span dir="ltr">AI</span> דרך הידיים · כיתות ט׳–י״ב</small>
+          </span>
+        </a>
+      </div>
+
+      <div class="header-actions">
+        <div class="progress-pill" role="status" aria-live="polite" title="התקדמות במעבדות">
+          <span class="progress-pill-label">התקדמות:</span>
+          <strong id="headerProgressCount" dir="ltr">0 / 8</strong>
+          <span class="progress-mini-bar" aria-hidden="true"><span id="headerProgressFill" style="width:0%"></span></span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="openTeacherModalBtn">
+          <span aria-hidden="true">👩‍🏫</span> <span class="teacher-full">מדריך למורה</span><span class="teacher-short">למורה</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile horizontal quick-nav strip -->
+    <nav class="mobile-pill-nav" aria-label="ניווט מהיר בין מודולים">
+      <div class="mobile-pill-track" id="mobilePillNav"></div>
+    </nav>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="תפריט מודולים" hidden>
+    <div class="drawer-header">
+      <h2>8 מעבדות הלמידה</h2>
+      <button type="button" class="icon-btn" id="closeDrawerBtn" aria-label="סגירת תפריט">✕</button>
+    </div>
+    <nav id="drawerNavList" class="sidebar-nav-list"></nav>
+    <div class="drawer-footer">
+      <button type="button" class="btn btn-outline btn-full" id="drawerResetBtn">איפוס התקדמות</button>
+    </div>
+  </aside>
+
+  <!-- App Shell: Desktop Sidebar + Main Content -->
+  <div class="app-shell">
+    <aside class="desktop-sidebar" aria-label="ניווט מודולים">
+      <div class="sidebar-card">
+        <div class="sidebar-top">
+          <span class="eyebrow">מפת המעבדה</span>
+          <div class="sidebar-progress-row">
+            <span id="sidebarProgressLabel">0 מתוך 8 הושלמו</span>
+            <span id="sidebarProgressPct" dir="ltr">0%</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="sidebarProgressFill" style="width:0%"></div>
+          </div>
+        </div>
+        <nav id="desktopNavList" class="sidebar-nav-list" aria-label="רשימת 8 המודולים"></nav>
+        <div class="sidebar-bottom">
+          <button type="button" class="btn btn-ghost btn-sm btn-full" id="resetProgressBtn">↺ אפסו התקדמות שמורה</button>
+        </div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <!-- Hero Section -->
+      <section id="hero" class="hero-card">
+        <div class="hero-badge">🔬 מעבדה אינטראקטיבית חיה · ללא התקנה וללא הרשמה</div>
+        <h1>מעבדת הבינה המלאכותית — <span class="accent-teal">לומדים <span dir="ltr">AI</span> דרך הידיים</span></h1>
+        <p class="hero-lead">
+          ברוכים וברוכות הבאים! במקום רק לקרוא מצגות על בינה מלאכותית — כאן תיכנסו <strong>אל מתחת למכסה המנוע</strong>.
+          שחקו עם 8 הדגמות חיות ממש בדפדפן: אֲמנו מסווג משלכם, הזיזו משקולות ברשת נוירונים, פרקו משפטים לטוקנים,
+          שנו טמפרטורה, תפסו הזיות ובנו פרומפטים מנצחים.
+        </p>
+        <div class="hero-actions">
+          <a href="#mod-1" class="btn btn-primary btn-lg">התחילו במעבדה 1 ←</a>
+          <a href="#mod-8" class="btn btn-secondary btn-lg">🏆 לאתגר הסיום והתעודה</a>
+        </div>
+        <div class="hero-metrics" aria-label="תכולת האתר">
+          <div class="metric-chip"><strong>8</strong><span>מודולים מלאים</span></div>
+          <div class="metric-chip"><strong>9</strong><span>הדגמות חיות</span></div>
+          <div class="metric-chip"><strong><span dir="ltr">100%</span></strong><span>בדפדפן · מותאם למקרן ולנייד</span></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           MODULE 1: מה זו בינה מלאכותית? (חוקים מול למידה)
+           ================================================================= -->
+      <section id="mod-1" class="module-section" data-module="mod-1">
+        <div class="module-header">
+          <div class="module-title-row">
+            <span class="module-num">מעבדה 1</span>
+            <span class="status-badge" data-status-for="mod-1">טרם הושלם</span>
+          </div>
+          <h2>🧠 מה זו בינה מלאכותית? — חוקים מול למידה</h2>
+          <p class="module-intro">
+            תוכנה רגילה פועלת לפי <strong>חוקים שהמתכנת כתב מראש</strong> (<span dir="ltr">if / else</span>).
+            בינה מלאכותית מודרנית (למידת מכונה) עובדת הפוך: נותנים למחשב <strong>המון דוגמאות</strong>, והוא לומד לזהות את הדפוסים לבד.
+          </p>
+        </div>
+
+        <!-- Interactive Timeline -->
+        <div class="subcard">
+          <div class="subcard-head">
+            <h3>⏳ ציר הזמן של ה-<span dir="ltr">AI</span> — לחצו על כל תחנה</h3>
+            <span class="hint-text">ממבחן טיורינג ועד המודלים של היום</span>
+          </div>
+          <div class="timeline-track" id="timelineTrack" role="tablist" aria-label="ציר הזמן של בינה מלאכותית"></div>
+          <div class="timeline-detail" id="timelineDetail" role="tabpanel" aria-live="polite"></div>
+        </div>
+
+        <!-- Demo 1: Rule-based vs ML -->
+        <div class="demo-card">
+          <div class="demo-header">
+            <div>
+              <span class="demo-tag">הדגמה חיה 1</span>
+              <h3>מתכנתים מול מאמנים: זיהוי רגש במשפטים בעברית</h3>
+              <p>בחרו משפט לדוגמה (סלנג, סרקזם או שגיאת הקלדה) או הקלידו משפט משלכם — וראו למה בוט חוקים מתרסק בעוד מסווג למידה מתמודד!</p>
+            </div>
+          </div>
+
+          <div class="sample-chips" id="ruleMlChips" aria-label="משפטי דוגמה לבדיקה"></div>
+
+          <form class="inline-input-row" id="ruleMlForm">
+            <label for="ruleMlInput" class="sr-only">הקלידו משפט בעברית לבדיקה</label>
+            <input type="text" id="ruleMlInput" class="text-input" placeholder="נסו לכתוב משפט משלכם, למשל: המורה הסבירה פגז אבל התרגיל היה חופר..." maxlength="160" />
+            <button type="submit" class="btn btn-primary">בדקו משפט</button>
+          </form>
+
+          <div class="compare-grid">
+            <!-- Rule Bot -->
+            <div class="compare-pane pane-rule">
+              <div class="pane-head">
+                <span class="pane-badge badge-slate">תכנות מסורתי</span>
+                <h4>🤖 בוט חוקים (<span dir="ltr">if / else</span>)</h4>
+              </div>
+              <div class="verdict-box" id="ruleVerdict"></div>
+              <div class="trace-box">
+                <div class="trace-label">איך הבוט בדק את המשפט:</div>
+                <pre class="code-trace" id="ruleTrace" dir="ltr"></pre>
+              </div>
+            </div>
+
+            <!-- ML Pattern Scorer -->
+            <div class="compare-pane pane-ml">
+              <div class="pane-head">
+                <span class="pane-badge badge-teal">למידת מכונה</span>
+                <h4>🧠 מסווג דפוסים ומשקולות (<span dir="ltr">ML</span>)</h4>
+              </div>
+              <div class="verdict-box" id="mlVerdict"></div>
+              <div class="trace-box">
+                <div class="trace-label">מאפיינים ומשקולות שהמודל זיהה:</div>
+                <div class="feature-pills" id="mlFeatures"></div>
+                <div class="score-bar-wrap">
+                  <div class="score-bar-labels">
+                    <span>שלילי (<span dir="ltr">-1</span>)</span>
+                    <strong id="mlScoreText" dir="ltr">score = 0.00</strong>
+                    <span>חיובי (<span dir="ltr">+1</span>)</span>
+                  </div>
+                  <div class="diverging-bar" aria-hidden="true">
+                    <div class="diverging-center"></div>
+                    <div class="diverging-marker" id="mlScoreMarker" style="left:50%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="insight-callout" id="ruleMlInsight" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           MODULE 2: איך מחשב לומד מדוגמאות? (למידת מכונה והטיות)
+           ================================================================= -->
+      <section id="mod-2" class="module-section" data-module="mod-2">
+        <div class="module-header">
+          <div class="module-title-row">
+            <span class="module-num">מעבדה 2</span>
+            <span class="status-badge" data-status-for="mod-2">טרם הושלם</span>
+          </div>
+          <h2>📊 איך מחשב לומד מדוגמאות? — למידת מכונה והטיות</h2>
+          <p class="module-intro">
+            כדי לאמן מודל מביאים לו <strong>נתוני אימון</strong> (<span dir="ltr">Training Data</span>) עם <strong>מאפיינים</strong> (<span dir="ltr">Features</span>) ו<strong>תוויות</strong> (<span dir="ltr">Labels</span>).
+            אבל זהירות: אם בוחרים יותר מדי מעט שכנים מקבלים <strong>התאמת יתר</strong> (<span dir="ltr">Overfitting</span>), ואם הנתונים לא מאוזנים — המודל לומד <strong>הטיה</strong> (<span dir="ltr">Bias</span>)!
+          </p>
+        </div>
+
+        <div class="concept-strip">
+          <div class="concept-mini"><strong>נתוני אימון</strong><span>דוגמאות אמיתיות מהעולם שהמודל לומד מהן.</span></div>
+          <div class="concept-mini"><strong>מאפיינים (<span dir="ltr">Features</span>)</strong><span>הצירים המספריים (כאן: ציר <span dir="ltr">X</span> וציר <span dir="ltr">Y</span>).</span></div>
+          <div class="concept-mini"><strong>התאמת יתר (<span dir="ltr">Overfitting</span>)</strong><span>שינון הנקודות בעל-פה (<span dir="ltr">k=1</span>) במקום הבנת הכלל.</span></div>
+          <div class="concept-mini"><strong>הטיה (<span dir="ltr">Bias</span>)</strong><span>נתונים לא מאוזנים יוצרים החלטות לא הוגנות.</span></div>
+        </div>
+
+        <!-- Demo 2: 2D Classifier Canvas -->
+        <div class="demo-card">
+          <div class="demo-header">
+            <div>
+              <span class="demo-tag">הדגמה חיה 2</span>
+              <h3>מעבדת אימון מסווג דו-ממדי (<span dir="ltr">k-NN Classifier</span>)</h3>
+              <p>לחצו על הגרף כדי להוסיף דוגמאות של קבוצה א׳ או קבוצה ב׳, לחצו <strong>"אמן מודל!"</strong> כדי לצבוע את מפת ההחלטה, ואז עברו למצב בדיקה ונסו נקודות חדשות.</p>
+            </div>
+          </div>
+
+          <div class="controls-toolbar">
+            <div class="segmented" role="group" aria-label="בחירת תרחיש אימון">
+              <button type="button" class="seg-btn active" data-scenario="spam">📧 מסנן ספאם</button>
+              <button type="button" class="seg-btn" data-scenario="fruit">🍎 סיווג פירות</button>
+            </div>
+
+            <div class="preset-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="clfLoadBalancedBtn">⚖️ דוגמה מאוזנת</button>
+              <button type="button" class="btn btn-amber btn-sm" id="clfLoadBiasBtn">🚨 ניסוי הטיה (Bias)</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="clfClearBtn">🗑️ נקה לוח</button>
+            </div>
+          </div>
+
+          <div class="clf-layout">
+            <div class="clf-canvas-col">
+              <div class="clf-mode-bar" role="group" aria-label="מצב לחיצה על הלוח">
+                <button type="button" class="mode-btn active" data-clf-mode="A" id="clfModeA">
+                  <span class="dot dot-a"></span> הוסף <span id="clfLabelA">אימייל תקין</span>
+                </button>
+                <button type="button" class="mode-btn" data-clf-mode="B" id="clfModeB">
+                  <span class="dot dot-b"></span> הוסף <span id="clfLabelB">ספאם / פישינג</span>
+                </button>
+                <button type="button" class="mode-btn" data-clf-mode="test" id="clfModeTest">
+                  🔍 בדוק נקודה חדשה
+                </button>
+              </div>
+
+              <div class="canvas-frame">
+                <canvas id="classifierCanvas" width="560" height="360" aria-label="לוח אימון מסווג דו-ממדי אינטראקטיבי"></canvas>
+                <div class="axis-label-x" id="clfAxisX"></div>
+                <div class="axis-label-y" id="clfAxisY"></div>
+              </div>
+            </div>
+
+            <div class="clf-side-col">
+              <button type="button" class="btn btn-primary btn-full btn-lg" id="clfTrainBtn">⚡ אמן מודל!</button>
+
+              <div class="slider-card">
+                <div class="slider-head">
+                  <label for="clfKSlider">מספר שכנים קרובים (<span dir="ltr">k</span>)</label>
+                  <strong id="clfKVal" dir="ltr">k = 3</strong>
+                </div>
+                <input type="range" id="clfKSlider" min="1" max="7" step="2" value="3" />
+                <p class="tiny-note">נסו <span dir="ltr">k=1</span> (משונן — התאמת יתר) מול <span dir="ltr">k=5</span> (גבול החלטה חלק).</p>
+              </div>
+
+              <div class="stats-mini-grid">
+                <div class="stat-box">
+                  <span class="stat-label" id="clfStatLabelA">קבוצה א׳</span>
+                  <strong id="clfCountA" dir="ltr">0</strong>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label" id="clfStatLabelB">קבוצה ב׳</span>
+                  <strong id="clfCountB" dir="ltr">0</strong>
+                </div>
+              </div>
+
+              <div class="clf-result-box" id="clfTestResult" aria-live="polite">
+                לחצו <strong>"אמן מודל!"</strong> ואז עברו למצב <strong>"🔍 בדוק נקודה חדשה"</strong> ולחצו בכל מקום על הלוח.
+              </div>
+            </div>
+          </div>
+
+          <div class="insight-callout" id="clfInsight" hidden aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           MODULE 3: רשת נוירונים בפעולה (Neural Network Playground)
+           ================================================================= -->
+      <section id="mod-3" class="module-section" data-module="mod-3">
+        <div class="module-header">
+          <div class="module-title-row">
+            <span class="module-num">מעבדה 3</span>
+            <span class="status-badge" data-status-for="mod-3">טרם הושלם</span>
+          </div>
+          <h2>🕸️ רשת נוירונים בפעולה (<span dir="ltr">Neural Network</span>)</h2>
+          <p class="module-intro">
+            נוירון מלאכותי מקבל <strong>קלטים</strong>, מכפיל כל קלט ב<strong>משקל</strong> (<span dir="ltr">Weight</span> — כמה הוא חשוב), מוסיף <strong>הטיה</strong> (<span dir="ltr">Bias</span>) ומעביר דרך פונקציית אקטיבציה שהופכת את המספר להסתברות בין <span dir="ltr">0%</span> ל-<span dir="ltr">100%</span>.
+          </p>
+        </div>
+
+        <!-- Demo 3: Live SVG Neural Network -->
+        <div class="demo-card">
+          <div class="demo-header">
+            <div>
+              <span class="demo-tag">הדגמה חיה 3</span>
+              <h3>האם כדאי לצאת לטיול ברמת הגולן? 🥾</h3>
+              <p>הזיזו את תנאי מזג האוויר וגם את <strong>המשקולות</strong> של הרשת — צפו בקווים מתעבים ומשנים צבע (<span class="text-teal">טורקיז = חיובי</span>, <span class="text-coral">אלמוג = שלילי</span>) ובתוצאה המשתנה בזמן אמת!</p>
+            </div>
+          </div>
+
+          <div class="nn-presets">
+            <span>אישיות הרשת (ערכות משקולות):</span>
+            <button type="button" class="btn btn-outline btn-sm" data-nn-preset="balanced">🥾 מטייל מאוזן</button>
+            <button type="button" class="btn btn-outline btn-sm" data-nn-preset="adventurer">⛰️ הרפתקן (לא מפחד מגשם)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-nn-preset="comfort">☀️ חובב מזג אוויר מושלם</button>
+          </div>
+
+          <div class="nn-grid">
+            <!-- Controls -->
+            <div class="nn-controls">
+              <h4>1. קלטים (מזג האוויר היום)</h4>
+              <div class="slider-card">
+                <div class="slider-head">
+                  <label for="nnTemp">🌡️ טמפרטורה (אידיאלי <span dir="ltr">22°C</span>)</label>
+                  <strong id="nnTempVal" dir="ltr">22°C</strong>
+                </div>
+                <input type="range" id="nnTemp" min="5" max="40" step="1" value="22" />
+              </div>
+
+              <div class="slider-card">
+                <div class="slider-head">
+                  <label for="nnRain">🌧️ סיכוי לגשם</label>
+                  <strong id="nnRainVal" dir="ltr">15%</strong>
+                </div>
+                <input type="range" id="nnRain" min="0" max="100" step="5" value="15" />
+              </div>
+
+              <div class="slider-card">
+                <div class="slider-head">
+                  <label for="nnLight">☀️ שעות אור זמינות</label>
+                  <strong id="nnLightVal" dir="ltr">10h</strong>
+                </div>
+                <input type="range" id="nnLight" min="2" max="14" step="1" value="10" />
+              </div>
+
+              <h4 class="mt-sm">2. משקולות הרשת (נסו לשנות!)</h4>
+              <div class="slider-card compact">
+                <div class="slider-head">
+                  <label for="nnWTemp">משקל טמפרטורה נוחה (<span dir="ltr">w₁</span>)</label>
+                  <strong id="nnWTempVal" dir="ltr">+1.6</strong>
+                </div>
+                <input type="range" id="nnWTemp" min="-3" max="3" step="0.2" value="1.6" />
+              </div>
+
+              <div class="slider-card compact">
+                <div class="slider-head">
+                  <label for="nnWRain">משקל גשם (<span dir="ltr">w₂</span>)</label>
+                  <strong id="nnWRainVal" dir="ltr">-2.4</strong>
+                </div>
+                <input type="range" id="nnWRain" min="-3" max="3" step="0.2" value="-2.4" />
+              </div>
+
+              <div class="slider-card compact">
+                <div class="slider-head">
+                  <label for="nnWLight">משקל שעות אור (<span dir="ltr">w₃</span>)</label>
+                  <strong id="nnWLightVal" dir="ltr">+1.8</strong>
+                </div>
+                <input type="range" id="nnWLight" min="-3" max="3" step="0.2" value="1.8" />
+              </div>
+            </div>
+
+            <!-- Live SVG Diagram + Output -->
+            <div class="nn-visual">
+              <div class="svg-wrap">
+                <svg id="nnSvg" viewBox="0 0 640 340" role="img" aria-label="תרשים רשת נוירונים אינטראקטיבי">
+                  <!-- Connections (updated dynamically by JS) -->
+                  <g id="nnEdges"></g>
+                  <!-- Layer titles -->
+                  <text x="550" y="24" text-anchor="middle" class="svg-layer-title">שכבת קלט</text>
+                  <text x="320" y="24" text-anchor="middle" class="svg-layer-title">שכבה נסתרת</text>
+                  <text x="95" y="24" text-anchor="middle" class="svg-layer-title">פלט (החלטה)</text>
+
+                  <!-- Input nodes (right side in RTL flow: right -> center -> left) -->
+                  <g class="nn-node" transform="translate(550, 88)">
+                    <circle r="30" class="node-circle node-input" id="nodeIn1" />
+                    <text y="-4" text-anchor="middle" class="node-label">🌡️ חום</text>
+                    <text y="15" text-anchor="middle" class="node-val" id="svgValIn1" dir="ltr">1.00</text>
+                  </g>
+                  <g class="nn-node" transform="translate(550, 180)">
+                    <circle r="30" class="node-circle node-input" id="nodeIn2" />
+                    <text y="-4" text-anchor="middle" class="node-label">🌧️ גשם</text>
+                    <text y="15" text-anchor="middle" class="node-val" id="svgValIn2" dir="ltr">0.15</text>
+                  </g>
+                  <g class="nn-node" transform="translate(550, 272)">
+                    <circle r="30" class="node-circle node-input" id="nodeIn3" />
+                    <text y="-4" text-anchor="middle" class="node-label">☀️ אור</text>
+                    <text y="15" text-anchor="middle" class="node-val" id="svgValIn3" dir="ltr">0.67</text>
+                  </g>
+
+                  <!-- Hidden nodes -->
+                  <g class="nn-node" transform="translate(320, 125)">
+                    <circle r="34" class="node-circle node-hidden" id="nodeH1" />
+                    <text y="-5" text-anchor="middle" class="node-label">נוחות</text>
+                    <text y="15" text-anchor="middle" class="node-val" id="svgValH1" dir="ltr">0.78</text>
+                  </g>
+                  <g class="nn-node" transform="translate(320, 235)">
+                    <circle r="34" class="node-circle node-hidden" id="nodeH2" />
+                    <text y="-5" text-anchor="middle" class="node-label">בטיחות</text>
+                    <text y="15" text-anchor="middle" class="node-val" id="svgValH2" dir="ltr">0.72</text>
+                  </g>
+
+                  <!-- Output node -->
+                  <g class="nn-node" transform="translate(95, 180)">
+                    <circle r="42" class="node-circle node-output" id="nodeOut" />
+                    <text y="-6" text-anchor="middle" class="node-label node-label-out">יציאה לטיול</text>
+                    <text y="18" text-anchor="middle" class="node-val node-val-out" id="svgValOut" dir="ltr">84%</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="nn-output-panel">
+                <div class="nn-verdict-row">
+                  <span class="nn-verdict-badge" id="nnVerdictBadge">🥾 יוצאים לגולן!</span>
+                  <strong class="nn-prob-big" id="nnProbText" dir="ltr">84%</strong>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="nnMeterFill" style="width:84%"></div></div>
+                <div class="formula-box">
+                  <span class="formula-title">הנוסחה החיה של שכבת הפלט:</span>
+                  <code id="nnFormula" dir="ltr"></code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           MODULE 4: איך מודל שפה (LLM) עובד? (טוקנים + המילה הבאה + טמפרטורה)
+           ================================================================= -->
+      <section id="mod-4" class="module-section" data-module="mod-4">
+        <div class="module-header">
+          <div class="module-title-row">
+            <span class="module-num">מעבדה 4</span>
+            <span class="status-badge" data-status-for="mod-4">טרם הושלם</span>
+          </div>
+          <h2>💬 איך מודל שפה (<span dir="ltr">LLM</span>) באמת עובד?</h2>
+          <p class="module-intro">
+            מודל שפה לא "קורא" מילים כמו בני אדם — הוא מפרק טקסט ל<strong>טוקנים</strong> (חתיכות מילה ממוספרות), ואז חוזה שוב ושוב את <strong>הטוקן הבא הכי סביר</strong> לפי הסתברות ומד ה<strong>טמפרטורה</strong>!
+          </p>
+        </div>
+
+        <!-- Demo 4A: Live Tokenizer -->
+        <div class="demo-card">
+          <div class="demo-header">
+            <div>
+              <span class="demo-tag">הדגמה חיה 4א׳</span>
+              <h3>מפרק טוקנים חי (עברית מול אנגלית)</h3>
+              <p>הקלידו כל משפט בעברית או באנגלית וראו איך מודל שפה חותך אותו לתת-מילים (<span dir="ltr">Sub-word Tokens</span>) ולמה עברית עולה יותר טוקנים!</p>
+            </div>
+          </div>
+
+          <div class="sample-chips" id="tokSampleChips"></div>
+
+          <label for="tokInput" class="sr-only">הזינו טקסט לפירוק לטוקנים</label>
+          <textarea id="tokInput" class="text-area" rows="2" placeholder="הקלידו כאן משפט בעברית או באנגלית...">שלום תלמידים ותלמידות, היום לומדים בינה מלאכותית!</textarea>
+
+          <div class="tok-stats-row">
+            <div class="tok-stat"><span>תווים</span><strong id="tokCharCount" dir="ltr">0</strong></div>
+            <div class="tok-stat"><span>מילים</span><strong id="tokWordCount" dir="ltr">0</strong></div>
+            <div class="tok-stat tok-stat-accent"><span>טוקנים</span><strong id="tokTokenCount" dir="ltr">0</strong></div>
+            <div class="tok-stat"><span>טוקנים למילה</span><strong id="tokRatio" dir="ltr">0.0</strong></div>
+          </div>
+
+          <div class="tokens-stage" id="tokOutput" aria-live="polite" aria-label="תצוגת הטוקנים שפורקו"></div>
+
+          <div class="insight-callout">
+            <strong>💡 למה עברית מתפרקת ליותר טוקנים מאנגלית?</strong>
+            רוב המודלים אומנו על הרבה יותר טקסט באנגלית, וגם בעברית אותיות יחס ותחיליות (<em>ו, ה, ב, ל, מ, ש</em>) נדבקות למילה. לכן המילה <span dir="ltr">"intelligence"</span> היא לרוב טוקן <span dir="ltr">1</span>, בעוד <span dir="ltr">"והמלאכותית"</span> יכולה להתפרק ל-<span dir="ltr">3–4</span> טוקנים!
+          </div>
+        </div>
+
+        <!-- Demo 4B: Next-Token Predictor + Temperature -->
+        <div class="demo-card">
+          <div class="demo-header">
+            <div>
+              <span class="demo-tag">הדגמה חיה 4ב׳</span>
+              <h3>מכונת המילה הבאה + מד הטמפרטורה (<span dir="ltr">Softmax Temperature</span>)</h3>
+              <p>בחרו התחלת משפט, הזיזו את <strong>מד הטמפרטורה</strong> (<span dir="ltr">0.0 → 1.5</span>), וראו איך המתמטיקה משנה את סיכויי הבחירה של המילה הבאה!</p>
+            </div>
+          </div>
+
+          <div class="segmented" id="ntStarterBtns" role="group" aria-label="בחירת פתיחת משפט">
+            <button type="button" class="seg-btn active" data-nt-tree="school">🎒 בדרך לבית הספר</button>
+            <button type="button" class="seg-btn" data-nt-tree="math">📐 מבחן במתמטיקה</button>
+            <button type="button" class="seg-btn" data-nt-tree="golan">⛰️ טיול ברמת הגולן</button>
+          </div>
+
+          <div class="nt-sentence-box" aria-live="polite">
+            <span class="nt-label">הטקסט שהמודל יצר עד עכשיו:</span>
+            <p class="nt-generated" id="ntGeneratedText"></p>
+          </div>
+
+          <div class="nt-controls-grid">
+            <div class="slider-card">
+              <div class="slider-head">
+                <label for="ntTempSlider">🌡️ טמפרטורה (<span dir="ltr">Temperature</span>)</label>
+                <strong id="ntTempVal" dir="ltr">T = 0.70</strong>
+              </div>
+              <input type="range" id="ntTempSlider" min="0" max="1.5" step="0.05" value="0.7" />
+              <div class="temp-scale-labels">
+                <span><span dir="ltr">0.0</span> צפוי / דטרמיניסטי</span>
+                <span><span dir="ltr">0.7</span> מאוזן</span>
+                <span><span dir="ltr">1.5</span> יצירתי / פרוע</span>
+              </div>
+              <div class="formula-mini">
+                נוסחת ההתפלגות: <code dir="ltr">P(i) = exp(logit_i / T) / Σ exp(logit_j / T)</code>
+              </div>
+            </div>
+
+            <div class="nt-action-col">
+              <button type="button" class="btn btn-primary btn-lg btn-full" id="ntSampleBtn">🎲 הגרל מילה הבאה</button>
+              <div class="btn-pair">
+                <button type="button" class="btn btn-secondary btn-sm" id="ntAutoCompleteBtn">✨ השלם משפט</button>
+                <button type="button" class="btn btn-outline btn-sm" id="ntResetBtn">↺ התחל מחדש</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="prob-chart-box">
+            <div class="prob-chart-head">
+              <h4>5 המועמדות המובילות לטוקן הבא (לחצו על מילה או הגרילו!)</h4>
+              <span class="hint-text" id="ntStepLabel">צעד 1 מתוך 5</span>
+            </div>
+            <div id="ntProbBars" class="prob-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           MODULE 5: הזיות (Hallucinations) ובדיקת עובדות
+           ================================================================= -->
+      <section id="mod-5" class="module-section" data-module="mod-5">
+        <div class="module-header">
+          <div class="module-title-row">
+            <span class="module-num">מעבדה 5</span>
+            <span class="status-badge" data-status-for="mod-5">טרם הושלם</span>
+          </div>
+          <h2>🕵️ הזיות (<span dir="ltr">Hallucinations</span>) ובדיקת עובדות</h2>
+          <p class="module-intro">
+            בגלל שמודל שפה מנחש את <strong>המילה שנשמעת הכי הגיונית</strong> ולא בודק "אמת או שקר" במסד נתונים, הוא מסוגל להמציא תאריכים, ציטוטים ומחקרים בביטחון של <span dir="ltr">100%</span>!
+          </p>
+        </div>
+
+        <div class="verify-steps">
+          <div class="verify-step"><span class="step-circle">1</span><div><strong>מקור</strong><p>מי פרסם את הנתון? האם יש קישור או מוסד אמין שאפשר לבדוק?</p></div></div>
+          <div class="verify-step"><span class="step-circle">2</span><div><strong>הצלבה</strong><p>האם לפחות שני מקורות עצמאיים מאשרים את אותה עובדה?</p></div></div>
+          <div class="verify-step"><span class="step-circle">3</span><div><strong>תאריך</strong><p>האם המידע עדכני להיום, או שזה נתון ישן/מבולבל?</p></div></div>
+        </div>
+
+        <!-- Demo 5: Spot the Hallucination -->
+        <div class="demo-card">
+          <div class="demo-header demo-header-split">
+            <div>
+              <span class="demo-tag">הדגמה חיה 5</span>
+              <h3>אתגר הבלשים: תפסו את ההזיה!</h3>
+              <p>לפניכם 6 תשובות שנראות ממש כמו תשובות של צ׳אטבוט רהוט. חלקן אמת וחלקן מסתירות הזיה ערמומית — זהו את כולן!</p>
+            </div>
+            <div class="score-pill" id="hallucinationScorePill">
+              ציון בלש: <strong id="hallucinationScore" dir="ltr">0 / 6</strong>
+            </div>
+          </div>
+
+          <div class="cases-grid" id="hallucinationGrid"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           MODULE 6: מעבדת פרומפטים (Prompt Engineering)
+           ================================================================= -->
+      <section id="mod-6" class="module-section" data-module="mod-6">
+        <div class="module-header">
+          <div class="module-title-row">
+            <span class="module-num">מעבדה 6</span>
+            <span class="status-badge" data-status-for="mod-6">טרם הושלם</span>
+          </div>
+          <h2>✍️ מעבדת פרומפטים (<span dir="ltr">Prompt Engineering</span>)</h2>
+          <p class="module-intro">
+            איכות התשובה שתקבלו מ-<span dir="ltr">AI</span> תלויה כמעט תמיד באיכות ההנחיה שכתבתם.
+            פרומפט חזק בנוי מ-<strong>5 אבני בניין</strong>: תפקיד, משימה מדויקת, קהל יעד, פורמט ומגבלות.
+          </p>
+        </div>
+
+        <!-- Demo 6: Prompt Builder Before & After -->
+        <div class="demo-card">
+          <div class="demo-header">
+            <div>
+              <span class="demo-tag">הדגמה חיה 6</span>
+              <h3>בונה הפרומפטים — לפני ואחרי</h3>
+              <p>בחרו משימה לימודית, הדליקו או כבו את 5 אבני הבניין, וראו איך הפרומפט ותשובת ה-<span dir="ltr">AI</span> הופכים מגנריים למדויקים!</p>
+            </div>
+          </div>
+
+          <div class="segmented" id="promptTaskBtns" role="group" aria-label="בחירת משימה לימודית">
+            <button type="button" class="seg-btn active" data-prompt-task="history">📜 היסטוריה</button>
+            <button type="button" class="seg-btn" data-prompt-task="physics">⚛️ פיזיקה</button>
+            <button type="button" class="seg-btn" data-prompt-task="english">🇬🇧 אנגלית 5 יח״ל</button>
+            <button type="button" class="seg-btn" data-prompt-task="entrepreneurship">🚀 יזמות</button>
+          </div>
+
+          <div class="prompt-toggles" id="promptToggles"></div>
+
+          <div class="prompt-assembled-card">
+            <div class="prompt-assembled-head">
+              <div>
+                <strong>הפרומפט המורכב שלכם:</strong>
+                <span class="quality-badge" id="promptQualityBadge">רמה: חלש</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="copyPromptBtn">📋 העתק פרומפט</button>
+            </div>
+            <div class="prompt-assembled-text" id="promptAssembledText" aria-live="polite"></div>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-pane pane-before">
+              <div class="pane-head">
+                <span class="pane-badge badge-coral">לפני</span>
+                <h4>❌ פרומפט קצר ועמום</h4>
+              </div>
+              <p class="mini-prompt-quote" id="promptBeforeQuote"></p>
+              <div class="sim-output" id="promptBeforeOutput"></div>
+            </div>
+
+            <div class="compare-pane pane-after">
+              <div class="pane-head">
+                <span class="pane-badge badge-teal">אחרי</span>
+                <h4>✅ פלט <span dir="ltr">AI</span> עם אבני הבניין שבחרתם</h4>
+              </div>
+              <div class="sim-output sim-output-rich" id="promptAfterOutput" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           MODULE 7: יצירת תמונות (Diffusion), דיפפייק ואתיקה
+           ================================================================= -->
+      <section id="mod-7" class="module-section" data-module="mod-7">
+        <div class="module-header">
+          <div class="module-title-row">
+            <span class="module-num">מעבדה 7</span>
+            <span class="status-badge" data-status-for="mod-7">טרם הושלם</span>
+          </div>
+          <h2>🎨 יצירת תמונות (<span dir="ltr">Diffusion</span>), דיפפייק ואתיקה</h2>
+          <p class="module-intro">
+            איך מודל תמונה מצייר מילים? לא בהעתקה מגוגל! הוא מתחיל מ<strong>רעש סטטי אקראי</strong> ומנקה אותו בעשרות צעדים (<span dir="ltr">Denoising</span>) עד שמתגלה תמונה שלמה. וכשהטכנולוגיה כל כך חזקה — חשוב לדעת גם איך להישמר מפישינג, מדיפפייק ומפגיעה בפרטיות.
+          </p>
+        </div>
+
+        <!-- Demo 7A: Diffusion Slider -->
+        <div class="demo-card">
+          <div class="demo-header">
+            <div>
+              <span class="demo-tag">הדגמה חיה 7</span>
+              <h3>איך <span dir="ltr">AI</span> מצייר מתוך רעש — מעבדת <span dir="ltr">Diffusion</span></h3>
+              <p>בחרו פרומפט והזיזו את המחוון משלב <span dir="ltr">0</span> (רעש טהור) לשלב <span dir="ltr">10</span> (תמונה חדה) — או לחצו על אנימציה!</p>
+            </div>
+          </div>
+
+          <div class="segmented" id="diffPromptBtns" role="group" aria-label="בחירת סצנת Diffusion">
+            <button type="button" class="seg-btn active" data-diff-scene="golan">🌄 נוף בגולן בשקיעה</button>
+            <button type="button" class="seg-btn" data-diff-scene="robot">🤖 רובוט בספרייה</button>
+            <button type="button" class="seg-btn" data-diff-scene="space">🚀 חללית מעל הירח</button>
+          </div>
+
+          <div class="diff-layout">
+            <div class="diff-canvas-wrap">
+              <canvas id="diffusionCanvas" width="520" height="320" aria-label="הדגמת תהליך Diffusion מרעש לתמונה"></canvas>
+            </div>
+            <div class="diff-controls">
+              <div class="slider-card">
+                <div class="slider-head">
+                  <label for="diffStepSlider">שלב ניקוי הרעש (<span dir="ltr">Denoising Step</span>)</label>
+                  <strong id="diffStepVal" dir="ltr">Step 0 / 10</strong>
+                </div>
+                <input type="range" id="diffStepSlider" min="0" max="10" step="1" value="0" />
+                <div class="temp-scale-labels">
+                  <span><span dir="ltr">0</span> רעש אקראי</span>
+                  <span><span dir="ltr">5</span> צורות וקומפוזיציה</span>
+                  <span><span dir="ltr">10</span> תמונה חדה</span>
+                </div>
+              </div>
+
+              <div class="diff-caption-box" id="diffCaption" aria-live="polite"></div>
+
+              <div class="btn-pair">
+                <button type="button" class="btn btn-primary" id="diffPlayBtn">▶ הפעל אנימציית יצירה</button>
+                <button type="button" class="btn btn-outline" id="diffResetBtn">↺ אפס לרעש</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demo 7B: Safety, Deepfake, Phishing & Copyright Cards -->
+        <div class="subcard">
+          <div class="subcard-head">
+            <h3>🛡️ מוגנות, פישינג, דיפפייק וזכויות יוצרים — לחצו על כל כרטיס</h3>
+            <span class="hint-text" id="ethicsProgressText">נבדקו <span dir="ltr">0 / 6</span> כרטיסים</span>
+          </div>
+          <div class="ethics-grid" id="ethicsGrid"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           MODULE 8: אתגר הסיום + תעודת "חוקר/ת AI"
+           ================================================================= -->
+      <section id="mod-8" class="module-section" data-module="mod-8">
+        <div class="module-header">
+          <div class="module-title-row">
+            <span class="module-num">מעבדה 8</span>
+            <span class="status-badge" data-status-for="mod-8">טרם הושלם</span>
+          </div>
+          <h2>🏆 אתגר הסיום + תעודת "חוקר/ת <span dir="ltr">AI</span>"</h2>
+          <p class="module-intro">
+            ענו על 9 שאלות תרחיש מכל המעבדות ששיחקתם בהן, קבלו משוב מיידי — והפיקו לעצמכם תעודת סיום אישית מוכנה להדפסה או לשמירה כ-<span dir="ltr">PDF</span>!
+          </p>
+        </div>
+
+        <!-- Quiz -->
+        <div class="demo-card">
+          <div class="demo-header demo-header-split">
+            <div>
+              <span class="demo-tag">אתגר הידע</span>
+              <h3>חידון סיום: <span dir="ltr">9</span> שאלות מכל המעבדות</h3>
+              <p>בחרו תשובה לכל שאלה כדי לראות הסבר מיידי. אפשר גם לנסות שוב בכל רגע.</p>
+            </div>
+            <div class="score-pill">
+              ציון: <strong id="quizScoreText" dir="ltr">0 / 9</strong>
+            </div>
+          </div>
+
+          <div id="quizContainer" class="quiz-list"></div>
+
+          <div class="quiz-footer">
+            <div class="quiz-summary" id="quizSummary" aria-live="polite">ענו על השאלות למעלה כדי לראות את סיכום הציון שלכם.</div>
+            <button type="button" class="btn btn-outline btn-sm" id="quizResetBtn">↺ נסו שוב את החידון</button>
+          </div>
+        </div>
+
+        <!-- Printable Certificate Generator -->
+        <div class="demo-card certificate-builder">
+          <div class="demo-header">
+            <div>
+              <span class="demo-tag">התעודה שלכם</span>
+              <h3>🎓 הפקת תעודת "חוקר/ת בינה מלאכותית" להדפסה</h3>
+              <p>הקלידו שם וכיתה, בחרו ניסוח — והדפיסו או שמרו כ-<span dir="ltr">PDF</span> (התעודה בלבד תודפס בצורה נקייה!).</p>
+            </div>
+          </div>
+
+          <div class="cert-form-grid">
+            <div>
+              <label for="certNameInput" class="field-label">שם מלא לתעודה</label>
+              <input type="text" id="certNameInput" class="text-input" placeholder="למשל: נועה כהן / יואב לוי" maxlength="50" />
+            </div>
+            <div>
+              <label for="certClassInput" class="field-label">כיתה / בית ספר (אופציונלי)</label>
+              <input type="text" id="certClassInput" class="text-input" placeholder="למשל: כיתה י׳2" maxlength="40" />
+            </div>
+            <div>
+              <label for="certTitleSelect" class="field-label">ניסוח התואר</label>
+              <select id="certTitleSelect" class="text-input">
+                <option value="חוקר/ת בינה מלאכותית">חוקר/ת בינה מלאכותית</option>
+                <option value="חוקר בינה מלאכותית">חוקר בינה מלאכותית</option>
+                <option value="חוקרת בינה מלאכותית">חוקרת בינה מלאכותית</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Printable Certificate Frame -->
+          <div class="certificate-sheet" id="certificateSheet">
+            <div class="cert-border">
+              <div class="cert-top-badge">🧪 מעבדת הבינה המלאכותית · לומדים <span dir="ltr">AI</span> דרך הידיים</div>
+              <h3 class="cert-heading">תעודת הצטיינות</h3>
+              <p class="cert-sub">מוענקת בגאווה ל-</p>
+              <div class="cert-student-name" id="certPreviewName">השם שלכם יופיע כאן</div>
+              <div class="cert-student-class" id="certPreviewClass">תלמידי תיכון · כיתות ט׳–י״ב</div>
+              <p class="cert-body">
+                על השלמת ההתנסות האינטראקטיבית ב<strong>מעבדת הבינה המלאכותית</strong>,
+                הבנת עקרונות למידת מכונה, רשתות נוירונים, מודלי שפה, זיהוי הזיות, כתיבת פרומפטים, יצירת תמונות ואתיקה דיגיטלית,
+                והסמכה בתואר <strong id="certPreviewRole">חוקר/ת בינה מלאכותית</strong>.
+              </p>
+              <div class="cert-stats-strip">
+                <div><span>מעבדות שהושלמו</span><strong id="certPreviewLabs" dir="ltr">0 / 8</strong></div>
+                <div><span>ציון אתגר הסיום</span><strong id="certPreviewScore" dir="ltr">0 / 9</strong></div>
+                <div><span>תאריך הפקה</span><strong id="certPreviewDate" dir="ltr">2026</strong></div>
+              </div>
+              <div class="cert-seal" aria-hidden="true">🏅 AI LAB</div>
+            </div>
+          </div>
+
+          <div class="cert-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="printCertBtn">🖨️ הדפסת תעודה / שמירה כ-<span dir="ltr">PDF</span></button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>🧪 <strong>מעבדת הבינה המלאכותית</strong> — אתר לימודי פתוח לתלמידי תיכון. כל ההדגמות רצות מקומית בדפדפן ללא שליחת מידע אישי לשרת חיצוני.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Teacher Guide Modal -->
+  <div class="modal-backdrop" id="teacherModalBackdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+      <div class="modal-head">
+        <h2 id="teacherModalTitle">👩‍🏫 מדריך למורה — הצעת מערך של 1–3 שיעורים</h2>
+        <button type="button" class="icon-btn" id="closeTeacherModalBtn" aria-label="סגירת מדריך למורה">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>האתר נבנה כך שיעבוד גם על <strong>מקרן כיתתי</strong> וגם ב<strong>טלפונים/מחשבים של התלמידים</strong> ללא צורך בהרשמה או במפתח <span dir="ltr">API</span>. כל הדגמה מסומנת אוטומטית כהושלמה ברגע שהתלמידים מתנסים בה.</p>
+
+        <div class="lesson-plan-card">
+          <h4>מסלול שיעור אחד (45 דקות) — טעימת "איך <span dir="ltr">AI</span> חושב?"</h4>
+          <ul>
+            <li><strong>פתיחה על המקרן (10 דק׳):</strong> מודול 1 — בוחרים 3 משפטים עם סלנג וסרקזם ורואים יחד למה חוקי <span dir="ltr">if/else</span> נשברים.</li>
+            <li><strong>התנסות בזוגות (20 דק׳):</strong> מודול 4 (פירוק טוקנים בעברית מול אנגלית + משחק בטמפרטורה) ומודול 5 ("תפסו את ההזיה" — מי מזהה 6/6?).</li>
+            <li><strong>סיכום מעשי (15 דק׳):</strong> מודול 6 — כל זוג מרכיב פרומפט אמיתי למבחן הקרוב ומעתיק לעצמו.</li>
+          </ul>
+        </div>
+
+        <div class="lesson-plan-card">
+          <h4>מסלול 2–3 שיעורים (90–135 דקות) — מעבדה מלאה + תעודה</h4>
+          <ul>
+            <li><strong>שיעור 1 — מבוא, נתונים והטיות:</strong> מודולים 1–2 (כולל <strong>ניסוי ההטיה</strong> במסווג הדו-ממדי ודיון כיתתי: "מה קורה כשמאמנים מערכת רפואית או זיהוי פנים על נתונים לא מאוזנים?").</li>
+            <li><strong>שיעור 2 — רשתות נוירונים ומודלי שפה:</strong> מודולים 3–5 (שינוי משקולות לטיול בגולן, טוקנים, טמפרטורה, ואתגר הבלשים לזיהוי הזיות + שיטת מ.ה.ת).</li>
+            <li><strong>שיעור 3 — יצירה, מוגנות וסיכום:</strong> מודולים 6–8 (בניית פרומפטים, הדגמת <span dir="ltr">Diffusion</span>, כרטיסי דיפפייק ופישינג, חידון הסיום והפקת תעודת "חוקר/ת <span dir="ltr">AI</span>").</li>
+          </ul>
+        </div>
+
+        <div class="lesson-plan-card tip-card">
+          <h4>💡 שאלות מעולות לדיון כיתתי</h4>
+          <ul>
+            <li>״אם מודל שפה מנחש את המילה הבאה לפי הסתברות — האם הוא באמת 'מבין' או שהוא מחקה הבנה?״</li>
+            <li>״איך הייתם בודקים אם הקלטה קולית בוואטסאפ היא אמיתית או פישינג שנוצר ב-<span dir="ltr">AI</span>?״</li>
+            <li>״איפה עובר הגבול בין שימוש ב-<span dir="ltr">AI</span> כמורה פרטי לבין העתקה שפוגעת בלמידה שלנו?״</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="closeTeacherModalFooterBtn">הבנתי, חזרה למעבדה</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="demos-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
